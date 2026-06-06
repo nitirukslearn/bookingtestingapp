@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PRD — เว็บแอปจองคิวร้านเสริมสวย Bloom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --rose:#e0789b; --rose-dark:#c75a80; --rose-soft:#fdeef3;
+    --ink:#2b2230; --muted:#8a7f90; --line:#ece2e9; --bg:#faf7f9;
+    --ok:#2e9e6b; --code-bg:#2b2230;
+    --sidebar:280px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Prompt',sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+
+  /* Layout */
+  .layout{display:flex;min-height:100vh}
+  /* Sidebar */
+  aside{
+    width:var(--sidebar);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;
+    background:#fff;border-right:1px solid var(--line);padding:22px 16px;
+  }
+  .logo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .logo .mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--rose),var(--rose-dark));display:grid;place-items:center;font-size:19px}
+  .logo h1{font-size:15px;font-weight:600;line-height:1.15}
+  .logo p{font-size:11px;color:var(--muted);font-weight:300}
+  .meta-chips{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0 18px}
+  .chip{font-size:11px;background:var(--rose-soft);color:var(--rose-dark);padding:3px 9px;border-radius:99px;font-weight:500}
+  .chip.gray{background:#f1eef0;color:var(--muted)}
+  nav a{
+    display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:9px;
+    color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:400;transition:.12s;margin-bottom:2px;
+  }
+  nav a:hover{background:var(--bg);color:var(--ink)}
+  nav a.active{background:var(--rose-soft);color:var(--rose-dark);font-weight:500}
+  nav a .num{width:20px;height:20px;border-radius:6px;background:#f1eef0;display:grid;place-items:center;font-size:11px;flex-shrink:0}
+  nav a.active .num{background:var(--rose);color:#fff}
+  .progress-box{margin-top:18px;padding:13px;background:var(--bg);border-radius:12px}
+  .progress-box .lbl{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:7px}
+  .bar{height:7px;background:#eadfe6;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--rose-dark));transition:.3s}
+
+  /* Main */
+  main{margin-left:var(--sidebar);flex:1;padding:48px 56px;max-width:920px}
+  .doc-head{margin-bottom:36px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+  .doc-head .kicker{color:var(--rose-dark);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+  .doc-head h1{font-size:32px;font-weight:700;margin:8px 0 10px;line-height:1.2}
+  .doc-head p{color:var(--muted);font-size:15px;max-width:640px}
+  .status-row{display:flex;gap:18px;margin-top:18px;flex-wrap:wrap}
+  .status-row .it{font-size:13px}
+  .status-row .it b{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-bottom:2px}
+
+  section{margin-bottom:14px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px 0;user-select:none}
+  .sec-head .idx{width:30px;height:30px;border-radius:9px;background:var(--rose-soft);color:var(--rose-dark);display:grid;place-items:center;font-weight:600;font-size:14px;flex-shrink:0}
+  .sec-head h2{font-size:21px;font-weight:600;flex:1}
+  .sec-head .caret{color:var(--muted);transition:.2s;font-size:13px}
+  section.collapsed .caret{transform:rotate(-90deg)}
+  .sec-body{padding:4px 0 22px 42px;border-bottom:1px solid var(--line)}
+  section.collapsed .sec-body{display:none}
+  .sec-body p{margin-bottom:12px;color:#473d4d}
+  .sec-body h3{font-size:15px;font-weight:600;margin:20px 0 10px}
+  .sec-body ul{margin:0 0 12px 2px;list-style:none}
+  .sec-body ul li{position:relative;padding-left:22px;margin-bottom:7px;color:#473d4d}
+  .sec-body ul li::before{content:"";position:absolute;left:4px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--rose)}
+
+  .callout{background:#fff;border:1px solid var(--line);border-left:3px solid var(--rose);border-radius:10px;padding:14px 16px;margin:14px 0}
+  .callout.warn{border-left-color:#e0a23a;background:#fffaf0}
+  .callout .t{font-weight:600;font-size:13.5px;margin-bottom:4px}
+  .callout p{font-size:13.5px;margin:0;color:#564a5c}
+
+  /* glossary tags */
+  .term{background:var(--rose-soft);color:var(--rose-dark);padding:1px 7px;border-radius:6px;font-weight:500;font-size:.93em;white-space:nowrap}
+
+  /* user stories */
+  .filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .filter-row .fl{font-size:12px;color:var(--muted);margin-right:2px}
+  .tagbtn{font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--muted);padding:5px 12px;border-radius:99px;cursor:pointer;font-family:inherit;transition:.12s}
+  .tagbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .story{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin-bottom:9px;transition:.12s}
+  .story:hover{border-color:#e3c9d6}
+  .story.done{background:#f7fbf9;border-color:#cfeadd}
+  .story .cb{width:21px;height:21px;border-radius:6px;border:2px solid var(--line);flex-shrink:0;margin-top:2px;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:12px;transition:.12s}
+  .story.done .cb{background:var(--ok);border-color:var(--ok)}
+  .story .cb span{opacity:0}.story.done .cb span{opacity:1}
+  .story .txt{flex:1;font-size:14px}
+  .story.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:#bcdccd}
+  .story .actor{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:6px;margin-bottom:4px}
+  .a-cust{background:#eaf3fb;color:#3a72a8}
+  .a-staff{background:#f3eafb;color:#7a4ba8}
+  .a-stylist{background:#fbf0ea;color:#a8693a}
+  .a-owner{background:#eafbf2;color:#2e9e6b}
+  .a-system{background:#f1eef0;color:#6b6270}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{background:var(--bg);font-weight:600;font-size:12.5px;color:var(--muted)}
+  td .term{font-size:.9em}
+
+  pre{background:var(--code-bg);color:#e9e0ec;border-radius:11px;padding:16px 18px;overflow-x:auto;font-size:12.5px;line-height:1.6;margin:12px 0;font-family:'Sarabun',ui-monospace,monospace}
+  code{font-family:ui-monospace,SFMono-Regular,monospace;background:#f1eef0;padding:1px 6px;border-radius:5px;font-size:.9em;color:var(--rose-dark)}
+  pre code{background:none;color:inherit;padding:0}
+  .tok-k{color:#e0789b}.tok-s{color:#9fd6a8}.tok-c{color:#7d7287}.tok-t{color:#9bc7e8}
+
+  /* seam diagram */
+  .seams{display:flex;flex-direction:column;gap:0;margin:16px 0}
+  .seam{border:1px dashed var(--line);border-radius:11px;padding:13px 16px;position:relative;background:#fff}
+  .seam.hi{border-style:solid;border-color:var(--rose);background:var(--rose-soft)}
+  .seam .lvl{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+  .seam .nm{font-weight:600;font-size:14px;margin:2px 0 3px}
+  .seam .ds{font-size:12.5px;color:#564a5c}
+  .seam .tag{position:absolute;right:14px;top:14px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px}
+  .seam .tag.test{background:var(--ok);color:#fff}
+  .seam .tag.skip{background:#f1eef0;color:var(--muted)}
+  .arrow{text-align:center;color:var(--line);font-size:14px;line-height:1.2;margin:3px 0}
+
+  footer{margin-left:var(--sidebar);padding:26px 56px 50px;max-width:920px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+
+  @media(max-width:900px){
+    aside{display:none}
+    main,footer{margin-left:0;padding:28px 20px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo">
+      <div class="mark">💇‍♀️</div>
+      <div><h1>Bloom — จองคิว</h1><p>Product Requirements Doc</p></div>
+    </div>
+    <div class="meta-chips">
+      <span class="chip">เว็บแอป</span>
+      <span class="chip">ภาษาไทย</span>
+      <span class="chip gray">ready-for-agent</span>
+    </div>
+    <nav id="nav"></nav>
+    <div class="progress-box">
+      <div class="lbl"><span>User stories ที่ทำแล้ว</span><span id="pgText">0/0</span></div>
+      <div class="bar"><i id="pgBar"></i></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="doc-head">
+      <div class="kicker">Product Requirements</div>
+      <h1>เว็บแอปจองคิวร้านเสริมสวย Bloom</h1>
+      <p>ระบบนัดหมายออนไลน์ให้ลูกค้าจอง<span class="term">ช่าง</span>และ<span class="term">บริการ</span>ได้เองผ่านเบราว์เซอร์ ต่อยอด core logic การกันเวลาทับจาก booking-template</p>
+      <div class="status-row">
+        <div class="it"><b>สถานะ</b>ร่าง • รอ implement</div>
+        <div class="it"><b>ฐานเดิม</b>WARROOM-CEO/booking-template (TypeScript)</div>
+        <div class="it"><b>อภิธานศัพท์</b>CONTEXT.md</div>
+        <div class="it"><b>วันที่</b>6 มิ.ย. 2026</div>
+      </div>
+    </div>
+
+    <!-- 1 PROBLEM -->
+    <section id="problem">
+      <div class="sec-head"><div class="idx">1</div><h2>Problem Statement</h2><span class="caret">▾</span></div>
+      <div class="sec-body">
+        <p>ลูกค้าร้านเสริมสวยทุกวันนี้ต้องโทร หรือทักแชตเพื่อจองคิว ทำให้:</p>
+        <ul>
+          <li>ลูกค้าไม่เห็นว่าช่างที่ต้องการ <em>ว่างเวลาไหน</em> ต้องถาม-ตอบไปมาหลายรอบ</li>
+          <li>หน้าร้านรับสายไม่ทันช่วงพีค จองซ้อนเวลากันบ่อย เพราะจดในสมุด/แชตหลายช่องทาง</li>
+          <li>ลูกค้าไม่รู้ราคาและระยะเวลารวมล่วงหน้าเมื่อทำหลายบริการพร้อมกัน (เช่น สระ+ตัด+ทำสี)</li>
+          <li>เจ้าของร้านไม่มีภาพรวมคิวของช่างแต่ละคนในที่เดียว</li>
+        </ul>
+        <p>หัวใจของปัญหาคือ <strong>ไม่มีช่องทางให้ลูกค้าจองเองแบบเห็นเวลาว่างจริง และระบบไม่ได้กันคิวซ้อนให้อัตโนมัติ</strong></p>
+      </div>
+    </section>
+
+    <!-- 2 SOLUTION -->
+    <section id="solution">
+      <div class="sec-head"><div class="idx">2</div><h2>Solution</h2><span class="caret">▾</span></div>
+      <div class="sec-body">
+        <p>เว็บแอปภาษาไทย (มือถือเป็นหลัก) ที่ลูกค้าจอง<span class="term">นัดหมาย</span>ได้เองใน 4 ขั้น:</p>
+        <ul>
+          <li><strong>เลือกบริการ</strong> — เลือกได้หลาย<span class="term">บริการ</span>ในนัดเดียว เห็นราคาและเวลารวมแบบเรียลไทม์</li>
+          <li><strong>เลือกช่าง</strong> — เลือก<span class="term">ช่าง</span>ที่ต้องการ หรือ "ช่างคนไหนก็ได้"</li>
+          <li><strong>เลือกวันและเวลา</strong> — เห็นเฉพาะช่วงเวลาที่ช่างคนนั้นว่างจริง (ระบบซ่อน/ปิดช่องที่ไม่ว่าง)</li>
+          <li><strong>ยืนยัน</strong> — กรอกชื่อ+เบอร์ ระบบสร้างนัดหมายและกันเวลาให้ครบตามผลรวมบริการ</li>
+        </ul>
+        <div class="callout">
+          <div class="t">หลักการสำคัญ 2 ข้อ (จากการ grill กับ CONTEXT.md)</div>
+          <p>1) หนึ่ง<span class="term">นัดหมาย</span>เลือกได้หลาย<span class="term">บริการ</span> &nbsp;•&nbsp; 2) ระบบ<strong>คำนวณเวลาจบเองจากผลรวมระยะเวลาบริการ</strong> ลูกค้าเลือกแค่เวลาเริ่ม</p>
+        </div>
+        <p>เบื้องหลังใช้กฎเดียวที่สืบทอดจาก template: <strong>ช่างหนึ่งคนห้ามมีนัดหมายที่ยืนยันแล้วเวลาทับกัน</strong></p>
+      </div>
+    </section>
+
+    <!-- 3 USER STORIES -->
+    <section id="stories">
+      <div class="sec-head"><div class="idx">3</div><h2>User Stories</h2><span class="caret">▾</span></div>
+      <div class="sec-body">
+        <p>ติ๊กเพื่อตามความคืบหน้า (บันทึกในเบราว์เซอร์อัตโนมัติ) — กรองตามผู้ใช้ได้</p>
+        <div class="filter-row" id="filters">
+          <span class="fl">กรอง:</span>
+          <button class="tagbtn on" data-f="all">ทั้งหมด</button>
+          <button class="tagbtn" data-f="cust">ลูกค้า</button>
+          <button class="tagbtn" data-f="staff">หน้าร้าน</button>
+          <button class="tagbtn" data-f="stylist">ช่าง</button>
+          <button class="tagbtn" data-f="owner">เจ้าของร้าน</button>
+          <button class="tagbtn" data-f="system">ระบบ</button>
+        </div>
+        <div id="storyList"></div>
+      </div>
+    </section>
+
+    <!-- 4 IMPLEMENTATION -->
+    <section id="impl">
+      <div class="sec-head"><div class="idx">4</div><h2>Implementation Decisions</h2><span class="caret">▾</span></div>
+      <div class="sec-body">
+        <h3>โมดูลที่จะสร้าง/แก้</h3>
+        <ul>
+          <li><strong>โมดูล domain (แกนกลาง)</strong> — สืบทอดตรรกะ <code>overlaps()</code> และ <code>add/availability</code> จาก template ขยายให้รองรับหลายบริการต่อนัดและคำนวณเวลาจบ</li>
+          <li><strong>โมดูลแคตตาล็อก</strong> — รายการ<span class="term">บริการ</span> (ชื่อ, ระยะเวลา, ราคา) และ<span class="term">ช่าง</span> (ชื่อ, ความถนัด)</li>
+          <li><strong>ชั้น HTTP/API</strong> — เปิด endpoint ให้หน้าเว็บเรียกใช้ logic การจอง</li>
+          <li><strong>หน้าเว็บ (UI)</strong> — flow 4 ขั้นตามต้นแบบใน <code>mockup.html</code> ภาษาไทย มือถือเป็นหลัก</li>
+        </ul>
+
+        <h3>การเปลี่ยน schema (ขยายจาก template)</h3>
+        <p>โครงเดิมของ template เก็บ booking หนึ่งรายการต่อ <code>resource</code> เดียว และพิมพ์ <code>end</code> เอง ตัดสินใจขยายเป็น: นัดหมายหนึ่งรายการอ้าง<span class="term">ช่าง</span>หนึ่งคน + รายการ<span class="term">บริการ</span>หลายอย่าง และ <code>end</code> เป็นค่าที่คำนวณ ไม่ใช่ค่าที่กรอก</p>
+        <p style="font-size:12.5px;color:var(--muted)">รูปทรง type ด้านล่างมาจาก prototype (mockup.html) ใส่ไว้เพราะระบุการตัดสินใจได้แม่นกว่าคำบรรยาย:</p>
+        <pre><span class="tok-c">// ขยายจาก type Booking เดิมของ template</span>
+<span class="tok-k">type</span> <span class="tok-t">Appointment</span> = {
+  id: <span class="tok-t">string</span>;
+  stylistId: <span class="tok-t">string</span>;        <span class="tok-c">// ช่าง — เดิมคือ resource</span>
+  serviceIds: <span class="tok-t">string</span>[];     <span class="tok-c">// บริการหลายอย่างต่อนัด</span>
+  start: <span class="tok-t">string</span>;            <span class="tok-c">// ISO-8601 local — ลูกค้าเลือก</span>
+  end: <span class="tok-t">string</span>;              <span class="tok-c">// คำนวณ = start + Σ(service.dur)</span>
+  customerName: <span class="tok-t">string</span>;
+  customerPhone: <span class="tok-t">string</span>;
+  note?: <span class="tok-t">string</span>;
+  status: <span class="tok-s">"confirmed"</span> | <span class="tok-s">"cancelled"</span>;
+  createdAt: <span class="tok-t">string</span>;
+};</pre>
+
+        <h3>การตัดสินใจเชิงสถาปัตยกรรม</h3>
+        <ul>
+          <li><strong>กฎความถูกต้องเดียว:</strong> ช่างคนเดียวกันห้ามมีนัด <code>confirmed</code> ที่ช่วง <code>[start,end)</code> ทับกัน (เงื่อนไข <code>aStart &lt; bEnd && aEnd &gt; bStart</code> เหมือน template — นัดที่ชนขอบพอดี เช่น 16:00→16:00 ไม่ถือว่าทับ)</li>
+          <li><strong>เวลาจบเป็นค่าคำนวณ:</strong> ไม่เก็บ/ไม่รับ <code>end</code> จากผู้ใช้โดยตรง คำนวณจากผลรวมระยะเวลาบริการเสมอ</li>
+          <li><strong>"ช่างคนไหนก็ได้":</strong> เมื่อลูกค้าไม่เจาะจงช่าง ระบบเลือกช่างที่ว่างในช่วงเวลานั้นให้ (ตัดสินใจฝั่งเซิร์ฟเวอร์ตอนยืนยัน)</li>
+          <li><strong>การยกเลิกเป็น soft-delete:</strong> เปลี่ยน <code>status</code> เป็น <code>cancelled</code> ไม่ลบข้อมูล (สืบทอดจาก template) นัดที่ยกเลิกแล้วไม่นับในการกันเวลา</li>
+          <li><strong>ที่เก็บข้อมูล:</strong> เริ่มจาก JSON ไฟล์ตาม template เพื่อให้รันได้ทันที เผื่อย้ายเป็นฐานข้อมูลภายหลัง (ดู ADR ที่จะออกเมื่อถึงจุดนั้น)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 TESTING -->
+    <section id="testing">
+      <div class="sec-head"><div class="idx">5</div><h2>Testing Decisions</h2><span class="caret">▾</span></div>
+      <div class="sec-body">
+        <p>ทดสอบเฉพาะ<strong>พฤติกรรมภายนอก</strong> (input→output ของ domain) ไม่ผูกกับรายละเอียด implementation เช่นชื่อฟังก์ชันภายในหรือโครงไฟล์ JSON</p>
+
+        <h3>Seam ที่จะทดสอบ</h3>
+        <p>เลือก seam ที่สูงที่สุดที่ยังคุ้มค่า — ทดสอบที่ชั้น domain ล้วน ไม่ต้องผ่าน UI/HTTP:</p>
+        <div class="seams">
+          <div class="seam"><span class="lvl">ชั้นบนสุด</span><div class="nm">UI — flow 4 ขั้น (mockup.html)</div><div class="ds">ทดสอบด้วยมือ/E2E เฉพาะ flow หลัก</div><span class="tag skip">seam ต่ำ — เลี่ยง</span></div>
+          <div class="arrow">▾</div>
+          <div class="seam"><span class="lvl">ชั้นกลาง</span><div class="nm">HTTP/API endpoint</div><div class="ds">smoke test บางๆ ว่าเชื่อม logic ถูก</div><span class="tag skip">น้อย</span></div>
+          <div class="arrow">▾</div>
+          <div class="seam hi"><span class="lvl">ชั้น domain ★</span><div class="nm">checkAvailability() &amp; addAppointment()</div><div class="ds">ฟังก์ชันล้วนเหนือ list ของนัดหมาย — ครอบคลุมกฎทั้งหมด</div><span class="tag test">seam หลัก</span></div>
+        </div>
+
+        <h3>โมดูลที่จะทดสอบ และเคสสำคัญ</h3>
+        <ul>
+          <li><strong>กฎกันเวลาทับ:</strong> ช่างเดียวกันจองทับ → ถูกปฏิเสธ; ช่างคนละคนเวลาเดียวกัน → ผ่าน; นัดชนขอบพอดี (16:00 ต่อ 16:00) → ผ่าน</li>
+          <li><strong>คำนวณเวลาจบ:</strong> สระ 20 + ตัด 30 + ทำสี 90 เริ่ม 13:00 → จบ 15:20; นัดถัดไป 15:00 กับช่างเดิม → ถูกปฏิเสธเพราะทับ</li>
+          <li><strong>นัดที่ยกเลิกแล้ว</strong> ไม่กันเวลา: ยกเลิกนัดเดิมแล้วจองทับเวลาเดิมได้</li>
+          <li><strong>"ช่างคนไหนก็ได้":</strong> เลือกช่างที่ว่างให้ถูกต้อง; ถ้าทุกช่างไม่ว่าง → ปฏิเสธ</li>
+        </ul>
+
+        <div class="callout">
+          <div class="t">Prior art</div>
+          <p>booking-template มีตรรกะ <code>overlaps()</code> และคำสั่ง <code>availability</code> อยู่แล้ว — เทสต์ชุดแรกควรล้อตามพฤติกรรมเดิมของ <code>availability</code> (exit code 0=ว่าง / 1=ทับ) แล้วขยายเคสหลายบริการเพิ่ม</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 OUT OF SCOPE -->
+    <section id="scope">
+      <div class="sec-head"><div class="idx">6</div><h2>Out of Scope</h2><span class="caret">▾</span></div>
+      <div class="sec-body">
+        <ul>
+          <li><strong>ชำระเงินออนไลน์</strong> — เก็บเงินที่ร้านเหมือนเดิม รอบนี้ไม่ทำ payment gateway</li>
+          <li><strong>ระบบสมาชิก/ล็อกอินลูกค้า</strong> — จองด้วยชื่อ+เบอร์ก่อน ไม่มีบัญชีผู้ใช้</li>
+          <li><strong>แจ้งเตือน SMS/LINE จริง</strong> — mockup แสดงข้อความ "จะส่ง SMS" แต่ยังไม่เชื่อม provider จริงรอบนี้</li>
+          <li><strong>หลายสาขา</strong> — สมมติร้านเดียว ยังไม่มี concept สาขาใน CONTEXT.md</li>
+          <li><strong>เวลาพักช่าง / เวลาทำความสะอาด (buffer)</strong> ระหว่างนัด — ยังไม่คิดในรอบแรก</li>
+          <li><strong>มือถือ native app (iOS/Android)</strong> — ตัดออกตั้งแต่ตอน grill เลือกเว็บแอป</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 FURTHER NOTES -->
+    <section id="notes">
+      <div class="sec-head"><div class="idx">7</div><h2>Further Notes</h2><span class="caret">▾</span></div>
+      <div class="sec-body">
+        <ul>
+          <li>ยึดอภิธานศัพท์ใน <code>CONTEXT.md</code>: <span class="term">นัดหมาย</span> / <span class="term">ช่าง</span> / <span class="term">บริการ</span> / <span class="term">ลูกค้า</span> — เลี่ยงคำว่า resource, booking, staff, user ทั้งในโค้ดและ UI</li>
+          <li>ต้นแบบหน้าจอจริงอยู่ใน <code>mockup.html</code> (flow 4 ขั้น เปิดดูได้)</li>
+          <li>ยังไม่ได้ตั้งค่า issue tracker — PRD นี้ส่งเป็นไฟล์ ยังไม่ได้ publish พร้อม label <code>ready-for-agent</code></li>
+          <li>เมื่อถึงจุดเลือก "JSON ไฟล์ vs ฐานข้อมูล" หรือ "วิธีจัดการ "ช่างคนไหนก็ได้"" ควรพิจารณาออก ADR (เข้าเกณฑ์ ย้อนยาก + เป็น trade-off จริง)</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+<footer>
+  PRD — เว็บแอปจองคิวร้านเสริมสวย Bloom · สังเคราะห์จากบริบทการ grill + CONTEXT.md · ฐาน: WARROOM-CEO/booking-template
+</footer>
+
+<script>
+  // ---------- USER STORIES ----------
+  const STORIES = [
+    // ลูกค้า
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากดูรายการบริการพร้อมราคาและระยะเวลา เพื่อจะได้เลือกได้ถูกต้องก่อนจอง'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากเลือกได้หลายบริการในนัดเดียว เพื่อทำสระ ตัด ทำสี ต่อเนื่องในครั้งเดียว'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากเห็นราคารวมและเวลารวมอัปเดตทันทีที่เลือกบริการ เพื่อรู้ค่าใช้จ่ายและเวลาที่ต้องใช้'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากเลือกช่างที่ฉันชอบ เพื่อให้ได้คนที่ถนัดงานที่ฉันต้องการ'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากเลือก "ช่างคนไหนก็ได้" เพื่อจองง่ายขึ้นเมื่อไม่เจาะจงช่าง'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากเห็นเฉพาะช่วงเวลาที่ช่างว่างจริง เพื่อไม่ต้องเดาหรือถูกปฏิเสธทีหลัง'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากเลือกแค่เวลาเริ่ม แล้วให้ระบบกันเวลาให้ครบตามบริการ เพื่อไม่ต้องคำนวณเวลาจบเอง'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากกรอกแค่ชื่อกับเบอร์โทรเพื่อยืนยัน เพื่อจองได้เร็วโดยไม่ต้องสมัครสมาชิก'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากใส่หมายเหตุ (เช่น ทรงที่อยากได้ หรืออาการแพ้) เพื่อให้ช่างเตรียมตัวล่วงหน้า'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากเห็นสรุปนัดและรหัสนัดหมายหลังจอง เพื่อเก็บไว้อ้างอิง'],
+    ['cust','ลูกค้า','ในฐานะลูกค้า ฉันอยากใช้งานบนมือถือได้ลื่น เพราะส่วนใหญ่ฉันจองผ่านมือถือ'],
+    // หน้าร้าน
+    ['staff','หน้าร้าน','ในฐานะพนักงานหน้าร้าน ฉันอยากคีย์นัดให้ลูกค้าที่โทรเข้ามาได้ เพื่อรวมทุกคิวไว้ในระบบเดียว'],
+    ['staff','หน้าร้าน','ในฐานะพนักงานหน้าร้าน ฉันอยากดูคิวทั้งหมดของวันนี้ เพื่อเตรียมรับลูกค้าได้ทัน'],
+    ['staff','หน้าร้าน','ในฐานะพนักงานหน้าร้าน ฉันอยากยกเลิกนัดได้เมื่อลูกค้าแจ้งเลื่อน เพื่อให้เวลานั้นว่างสำหรับคนอื่น'],
+    // ช่าง
+    ['stylist','ช่าง','ในฐานะช่าง ฉันอยากดูตารางนัดของตัวเองรายวัน เพื่อรู้ว่าต้องทำงานช่วงไหนบ้าง'],
+    ['stylist','ช่าง','ในฐานะช่าง ฉันอยากเห็นบริการและหมายเหตุของแต่ละนัด เพื่อเตรียมอุปกรณ์และน้ำยาให้พร้อม'],
+    // เจ้าของร้าน
+    ['owner','เจ้าของร้าน','ในฐานะเจ้าของร้าน ฉันอยากจัดการรายการบริการ (ชื่อ ราคา ระยะเวลา) เพื่อปรับให้ตรงกับหน้าร้านจริง'],
+    ['owner','เจ้าของร้าน','ในฐานะเจ้าของร้าน ฉันอยากจัดการรายชื่อช่างและความถนัด เพื่อให้ลูกค้าเลือกได้ถูกคน'],
+    ['owner','เจ้าของร้าน','ในฐานะเจ้าของร้าน ฉันอยากดูภาพรวมคิวของช่างทุกคนในที่เดียว เพื่อบริหารจัดคิวช่วงพีค'],
+    // ระบบ
+    ['system','ระบบ','ในฐานะระบบ ฉันต้องปฏิเสธการจองที่เวลาทับกับนัดที่ยืนยันแล้วของช่างคนเดียวกัน เพื่อกันคิวซ้อน'],
+    ['system','ระบบ','ในฐานะระบบ ฉันต้องคำนวณเวลาจบจากผลรวมระยะเวลาบริการเสมอ เพื่อให้การกันเวลาแม่นยำ'],
+    ['system','ระบบ','ในฐานะระบบ ฉันต้องไม่นับนัดที่ยกเลิกแล้วในการกันเวลา เพื่อปล่อยช่องเวลานั้นให้จองใหม่ได้'],
+    ['system','ระบบ','ในฐานะระบบ เมื่อลูกค้าเลือก "ช่างคนไหนก็ได้" ฉันต้องเลือกช่างที่ว่างในช่วงนั้นให้อัตโนมัติ เพื่อยืนยันนัดได้ทันที'],
+  ];
+  const ACTORCLASS = {cust:'a-cust',staff:'a-staff',stylist:'a-stylist',owner:'a-owner',system:'a-system'};
+  const KEY = 'bloom-prd-stories';
+  let doneSet = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+  let filter = 'all';
+
+  function renderStories(){
+    const list = document.getElementById('storyList');
+    list.innerHTML = STORIES.map((s,i)=>{
+      const [f,actor,txt] = s;
+      if(filter!=='all' && filter!==f) return '';
+      const done = doneSet.has(i);
+      return `<div class="story ${done?'done':''}" data-i="${i}">
+        <div class="cb" onclick="toggleStory(${i})"><span>✓</span></div>
+        <div class="txt"><span class="actor ${ACTORCLASS[f]}">${actor}</span><br>${i+1}. ${txt}</div>
+      </div>`;
+    }).join('');
+    updateProgress();
+  }
+  window.toggleStory = i => {
+    doneSet.has(i) ? doneSet.delete(i) : doneSet.add(i);
+    localStorage.setItem(KEY, JSON.stringify([...doneSet]));
+    renderStories();
+  };
+  function updateProgress(){
+    const total = STORIES.length, done = doneSet.size;
+    const pct = total? Math.round(done/total*100):0;
+    document.getElementById('pgBar').style.width = pct+'%';
+    document.getElementById('pgText').textContent = `${done}/${total}`;
+  }
+  document.querySelectorAll('#filters .tagbtn').forEach(b=>{
+    b.onclick = ()=>{
+      document.querySelectorAll('#filters .tagbtn').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); filter = b.dataset.f; renderStories();
+    };
+  });
+
+  // ---------- NAV ----------
+  const SECTIONS = [
+    ['problem','Problem'],['solution','Solution'],['stories','User Stories'],
+    ['impl','Implementation'],['testing','Testing'],['scope','Out of Scope'],['notes','Notes']
+  ];
+  document.getElementById('nav').innerHTML = SECTIONS.map((s,i)=>
+    `<a href="#${s[0]}" data-id="${s[0]}"><span class="num">${i+1}</span>${s[1]}</a>`).join('');
+
+  // collapse toggles
+  document.querySelectorAll('.sec-head').forEach(h=>{
+    h.onclick = ()=> h.parentElement.classList.toggle('collapsed');
+  });
+
+  // scrollspy
+  const links = [...document.querySelectorAll('#nav a')];
+  const obs = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(l=>l.classList.toggle('active', l.dataset.id===e.target.id));
+      }
+    });
+  },{rootMargin:'-20% 0px -70% 0px'});
+  SECTIONS.forEach(s=>obs.observe(document.getElementById(s[0])));
+
+  renderStories();
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Issues — เว็บแอปจองคิวร้านเสริมสวย Bloom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --rose:#e0789b; --rose-dark:#c75a80; --rose-soft:#fdeef3;
+    --ink:#2b2230; --muted:#8a7f90; --line:#ece2e9; --bg:#faf7f9;
+    --ok:#2e9e6b; --afk:#3a8a5a; --hitl:#b87514;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Prompt',sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+
+  header{background:linear-gradient(135deg,var(--rose),var(--rose-dark));color:#fff;padding:26px 28px 22px}
+  header .top{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto}
+  header .mark{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px}
+  header h1{font-size:21px;font-weight:600;line-height:1.2}
+  header p{font-size:13px;opacity:.9;font-weight:300}
+  .hstats{display:flex;gap:24px;max-width:1180px;margin:16px auto 0;flex-wrap:wrap}
+  .hstat .v{font-size:22px;font-weight:700}
+  .hstat .l{font-size:11.5px;opacity:.85;font-weight:300}
+  .gbar{max-width:1180px;margin:14px auto 0}
+  .gbar .track{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+  .gbar .track i{display:block;height:100%;width:0;background:#fff;transition:.4s}
+  .gbar .lbl{font-size:12px;opacity:.9;margin-top:6px;font-weight:300}
+
+  .toolbar{max-width:1180px;margin:0 auto;padding:18px 28px 4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .toolbar .fl{font-size:12.5px;color:var(--muted);margin-right:2px}
+  .tagbtn{font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--muted);padding:6px 13px;border-radius:99px;cursor:pointer;font-family:inherit;transition:.12s}
+  .tagbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tagbtn.afk.on{background:var(--afk);border-color:var(--afk)}
+  .tagbtn.hitl.on{background:var(--hitl);border-color:var(--hitl)}
+
+  main{max-width:1180px;margin:0 auto;padding:14px 28px 60px}
+  .phase{margin-top:26px}
+  .phase-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .phase-head .pn{width:30px;height:30px;border-radius:9px;background:var(--rose);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .phase-head h2{font-size:18px;font-weight:600}
+  .phase-head .cnt{font-size:12.5px;color:var(--muted);font-weight:300}
+  .phase-head .ppg{margin-left:auto;font-size:12px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px;transition:.15s;display:flex;flex-direction:column}
+  .card:hover{border-color:#e3c9d6;box-shadow:0 4px 18px rgba(140,70,100,.08)}
+  .card.done{background:#f7fbf9;border-color:#cfeadd}
+  .card .row1{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .card .id{font-size:12px;font-weight:700;color:var(--rose-dark);background:var(--rose-soft);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+  .card.done .id{background:var(--ok);color:#fff}
+  .card h3{font-size:14.5px;font-weight:600;flex:1;line-height:1.35}
+  .badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.02em;flex-shrink:0}
+  .badge.afk{background:#e6f4ec;color:var(--afk)}
+  .badge.hitl{background:#fbf1e0;color:var(--hitl)}
+  .card .build{font-size:12.5px;color:#564a5c;font-weight:300;margin-bottom:11px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+  .mtag{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:400}
+  .mtag.blk{background:#fbe9ee;color:var(--rose-dark)}
+  .mtag.blk.none{background:#eaf3ee;color:var(--afk)}
+  .mtag.st{background:#eef1f7;color:#5b6b8a}
+
+  .ac{border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+  .ac .achead{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:7px;display:flex;justify-content:space-between}
+  .ac .item{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin-bottom:6px;cursor:pointer}
+  .ac .item .cb{width:17px;height:17px;border-radius:5px;border:2px solid var(--line);flex-shrink:0;margin-top:1px;display:grid;place-items:center;color:#fff;font-size:10px;transition:.12s}
+  .ac .item.checked .cb{background:var(--ok);border-color:var(--ok)}
+  .ac .item .cb span{opacity:0}.ac .item.checked .cb span{opacity:1}
+  .ac .item.checked .t{color:var(--muted);text-decoration:line-through;text-decoration-color:#bcdccd}
+  .ac .item .t{color:#473d4d;line-height:1.4}
+
+  footer{max-width:1180px;margin:0 auto;padding:0 28px 50px;color:var(--muted);font-size:12px}
+  .resetbtn{background:#fff;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:12px;padding:7px 14px;border-radius:9px;cursor:pointer}
+  .resetbtn:hover{border-color:var(--rose);color:var(--rose-dark)}
+
+  @media(max-width:560px){main,.toolbar,header{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="mark">🗂️</div>
+    <div>
+      <h1>Issues — Bloom จองคิว</h1>
+      <p>14 vertical slices (tracer bullets) · แตกจาก PRD · แบ่งเป็น 4 phase</p>
+    </div>
+  </div>
+  <div class="hstats">
+    <div class="hstat"><div class="v" id="stTotal">0</div><div class="l">slices ทั้งหมด</div></div>
+    <div class="hstat"><div class="v" id="stAfk">0</div><div class="l">AFK</div></div>
+    <div class="hstat"><div class="v" id="stHitl">0</div><div class="l">HITL</div></div>
+    <div class="hstat"><div class="v" id="stDone">0</div><div class="l">เสร็จแล้ว (AC ครบ)</div></div>
+  </div>
+  <div class="gbar">
+    <div class="track"><i id="gFill"></i></div>
+    <div class="lbl"><span id="gText">0 / 0 acceptance criteria</span></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <span class="fl">Phase:</span>
+  <button class="tagbtn on" data-k="phase" data-v="all">ทั้งหมด</button>
+  <button class="tagbtn" data-k="phase" data-v="1">1 · แกนการจอง</button>
+  <button class="tagbtn" data-k="phase" data-v="2">2 · จัดการนัด</button>
+  <button class="tagbtn" data-k="phase" data-v="3">3 · ทีม+แคตตาล็อก</button>
+  <button class="tagbtn" data-k="phase" data-v="4">4 · สถาปัตยกรรม</button>
+  <span class="fl" style="margin-left:10px">ประเภท:</span>
+  <button class="tagbtn afk" data-k="type" data-v="AFK">AFK</button>
+  <button class="tagbtn hitl" data-k="type" data-v="HITL">HITL</button>
+</div>
+
+<main id="board"></main>
+<footer>
+  ไม่ได้ publish ขึ้น issue tracker (โปรเจกต์ยังไม่ใช่ git repo) · ติ๊ก acceptance criteria เพื่อตามความคืบหน้า (บันทึกในเบราว์เซอร์) ·
+  <button class="resetbtn" onclick="resetAll()">ล้างความคืบหน้า</button>
+</footer>
+
+<script>
+  const PHASES = {
+    1:'แกนการจอง (Core booking path)',
+    2:'จัดการนัด (Management)',
+    3:'มุมมองทีมงาน + แคตตาล็อก',
+    4:'การตัดสินใจสถาปัตยกรรม',
+  };
+  const ISSUES = [
+    {id:1,phase:1,type:'AFK',title:'Walking skeleton — สร้างนัดหมายเดียวจบ end-to-end',blk:[],stories:[20,21],
+      build:'วางโครงเว็บแอปต่อจาก booking-template + type นัดหมาย + JSON store + computeEnd/overlaps + endpoint สร้างนัด + หน้าจอ minimal ตัดผ่านทุกชั้นบางที่สุด',
+      ac:['computeEnd คืน end = start + ผลรวมเวลาบริการ (ไม่รับ end จากผู้ใช้)','overlaps = aStart<bEnd && aEnd>bStart (ชนขอบไม่ทับ) + unit test','สร้างนัดผ่าน UI แล้ว persist ลง JSON เห็นในรายการหลัง refresh']},
+    {id:2,phase:1,type:'AFK',title:'เลือกบริการได้หลายอย่าง + ราคา/เวลารวม',blk:[1],stories:[1,2,3,21],
+      build:'แคตตาล็อกบริการ (seed) + เลือกหลายบริการต่อนัด + ราคา/เวลารวมเรียลไทม์ + นัดเก็บ serviceIds[] และ end คำนวณจากผลรวม',
+      ac:['เลือกบริการได้ ≥ 2 อย่างในนัดเดียว','ราคารวม/เวลารวมอัปเดตทันทีที่เลือก','end = เริ่ม + ผลรวม dur + test หลายบริการ (สระ20+ตัด30+ทำสี90=140)']},
+    {id:3,phase:1,type:'AFK',title:'เลือกช่าง + กฎกันเวลาทับต่อช่าง',blk:[1],stories:[4,20],
+      build:'ตัวเลือกช่าง (seed) + createAppointment ปฏิเสธช่างคนเดียวเวลาทับ ส่วนคนละช่างเวลาเดียวกันได้',
+      ac:['จองช่างเดิมเวลาทับ → ปฏิเสธพร้อมข้อความ','ช่างคนละคนเวลาเดียวกัน → สำเร็จ','นัดชนขอบพอดี (16:00 ต่อ 16:00) → จองได้ + test 3 เคส']},
+    {id:4,phase:1,type:'AFK',title:'เลือกวัน/เวลา จากช่องว่างจริง',blk:[3],stories:[6,7],
+      build:'availableSlots(ช่าง,วัน,เวลารวม) คืนเวลาเริ่มที่ว่าง + แถบวันที่ + ตารางช่วงเวลา ช่องที่ทับ/เลยเวลาทำการถูกปิด',
+      ac:['ช่องเวลาที่ทับนัด confirmed ของช่างถูก disable','เลือกได้เฉพาะช่องที่รวมเวลาแล้วไม่ล้ำนัดถัดไป/เวลาปิด','เปลี่ยนช่าง → ช่องว่างเปลี่ยนตามคิวช่างใหม่']},
+    {id:5,phase:1,type:'AFK',title:'ยืนยันนัด + ข้อมูลลูกค้า + รหัสนัด',blk:[4],stories:[8,9,10,11],
+      build:'ฟอร์มชื่อ/เบอร์/หมายเหตุ + หน้าจอยืนยันสรุปนัด + รหัสนัดหมาย ปิด flow 4 ขั้น มือถือเป็นหลัก',
+      ac:['ยืนยันได้ด้วยชื่อ+เบอร์ (หมายเหตุไม่บังคับ)','สร้างนัด confirmed + แสดงรหัส + สรุปบริการ/ช่าง/เวลา','flow 4 ขั้นต่อเนื่อง ใช้ได้บนจอมือถือ']},
+    {id:6,phase:2,type:'AFK',title:'ยกเลิกนัด (soft-delete) + ปล่อยช่องเวลา',blk:[3],stories:[14,22],
+      build:'cancel → status=cancelled (ไม่ลบ) และนัดที่ยกเลิกไม่ถูกนับในการกันเวลา ช่องเวลากลับมาจองได้',
+      ac:['ยกเลิกแล้ว status=cancelled แต่ข้อมูลยังอยู่','ช่องเวลาที่ยกเลิกกลับมาจองใหม่ได้','test: นัด cancelled ไม่ block การจองทับ']},
+    {id:7,phase:2,type:'AFK',title:'หน้าร้าน — ดู/กรองคิวทั้งหมด',blk:[5],stories:[13],
+      build:'แดชบอร์ดหน้าร้านลิสต์นัดทั้งหมด จัดกลุ่มตามวัน กรองตามช่าง/วัน/สถานะ แสดงลูกค้า เบอร์ บริการ ช่วงเวลา',
+      ac:['เห็นนัดหมายทั้งหมดในที่เดียว','กรองตามช่างและตามวันที่ได้','แสดงช่วงเวลา (เริ่ม–จบ) ถูกต้อง']},
+    {id:8,phase:2,type:'AFK',title:'หน้าร้านคีย์นัดแทนลูกค้า (โทรเข้า)',blk:[5],stories:[12],
+      build:'ปุ่มในหน้าร้านเปิด flow จองโหมด "คีย์แทน" ใช้ availability + กฎกันเวลาทับชุดเดียวกัน',
+      ac:['หน้าร้านสร้างนัดแทนลูกค้าได้ครบ flow','นัดที่คีย์แทนถูกตรวจกฎกันเวลาทับเหมือนลูกค้าจองเอง','ระบุได้ว่านัดมาจากการคีย์โดยหน้าร้าน']},
+    {id:9,phase:2,type:'AFK',title:'"ช่างคนไหนก็ได้" เลือกช่างว่างอัตโนมัติ',blk:[4],stories:[5,23],
+      build:'ตัวเลือก "ช่างคนไหนก็ได้" + findFreeStylist เลือกช่างว่างตลอดช่วงตอนยืนยัน ถ้าไม่มีว่าง → ปฏิเสธ',
+      ac:['เลือก "ช่างคนไหนก็ได้" แล้วระบบกำหนดช่างว่างให้ตอนยืนยัน','แสดงให้ลูกค้าเห็นว่าได้ช่างคนไหน','ทุกช่างไม่ว่าง → แจ้งและไม่สร้างนัด']},
+    {id:10,phase:3,type:'AFK',title:'โหมดช่าง — ตารางนัดรายวัน',blk:[5],stories:[15,16],
+      build:'เลือกช่าง+วัน เห็นไทม์ไลน์นัดของช่างคนนั้นพร้อมบริการ+หมายเหตุ',
+      ac:['เลือกช่างเห็นเฉพาะนัดของตน','นัดเรียงตามเวลาในวันที่เลือก','แต่ละนัดแสดงบริการ + หมายเหตุลูกค้า']},
+    {id:11,phase:3,type:'AFK',title:'เจ้าของร้าน — จัดการบริการ',blk:[2],stories:[17],
+      build:'CRUD บริการ (ชื่อ/ระยะเวลา/ราคา) ไหลเข้าตัวเลือกหน้าจองทันที',
+      ac:['เพิ่ม/แก้/ลบบริการได้','บริการที่เพิ่ม/แก้โผล่ในหน้าจองทันที','เปลี่ยนระยะเวลา → การคำนวณเวลารวม/เวลาจบของนัดใหม่เปลี่ยนตาม']},
+    {id:12,phase:3,type:'AFK',title:'เจ้าของร้าน — จัดการช่าง',blk:[3],stories:[18],
+      build:'CRUD ช่าง (ชื่อ/ความถนัด) ไหลเข้าตัวเลือกช่างในหน้าจอง',
+      ac:['เพิ่ม/แก้/ลบช่างได้','ช่างใหม่เลือกได้ในหน้าจองทันที','ลบช่างไม่ทำให้นัดเดิมเสียหาย (ดูประวัติได้)']},
+    {id:13,phase:3,type:'AFK',title:'เจ้าของร้าน — ภาพรวมคิวทุกช่าง',blk:[7],stories:[19],
+      build:'บอร์ดรวมคิวของช่างทุกคนในวันเดียว เทียบกันเพื่อบริหารช่วงพีค',
+      ac:['เห็นคิวช่างทุกคนพร้อมกันในวันที่เลือก','ระบุช่องว่าง/ช่วงงานหนักของแต่ละช่างได้','สลับวันที่เพื่อดูภาพรวมวันอื่นได้']},
+    {id:14,phase:4,type:'HITL',title:'ADR: JSON ไฟล์ vs ฐานข้อมูล + กัน race การจอง',blk:[5],stories:[20],
+      build:'ตัดสินใจที่เก็บข้อมูลถาวรเมื่อพ้นต้นแบบ + กลไกกัน double-book เมื่อสองคนจอง slot เดียวพร้อมกัน แล้วออก ADR',
+      ac:['มีไฟล์ ADR ใน docs/adr/ สรุปทางเลือก+เหตุผล','ระบุกลไกกัน double-book ระดับ persistence (re-check ใน transaction / unique constraint)','ทีมเห็นชอบก่อนนำไป implement']},
+  ];
+
+  const KEY='bloom-issues-ac';
+  let done = JSON.parse(localStorage.getItem(KEY)||'{}'); // {"3-1":true,...}
+  let filter = {phase:'all', type:null};
+
+  const acKey=(id,i)=>`${id}-${i}`;
+  const issueDone = it => it.ac.every((_,i)=>done[acKey(it.id,i)]);
+
+  function render(){
+    const board=document.getElementById('board');
+    board.innerHTML='';
+    [1,2,3,4].forEach(ph=>{
+      if(filter.phase!=='all' && filter.phase!=String(ph)) return;
+      let items=ISSUES.filter(it=>it.phase===ph);
+      if(filter.type) items=items.filter(it=>it.type===filter.type);
+      if(!items.length) return;
+      const sec=document.createElement('div');
+      sec.className='phase';
+      const doneCnt=items.filter(issueDone).length;
+      sec.innerHTML=`<div class="phase-head"><div class="pn">${ph}</div>
+        <h2>Phase ${ph} — ${PHASES[ph]}</h2><span class="cnt">${items.length} slices</span>
+        <span class="ppg">${doneCnt}/${items.length} เสร็จ</span></div>
+        <div class="grid">${items.map(card).join('')}</div>`;
+      board.appendChild(sec);
+    });
+    stats();
+  }
+  function card(it){
+    const d=issueDone(it);
+    const blk = it.blk.length
+      ? it.blk.map(b=>`<span class="mtag blk">⛓ blocked: #${b}</span>`).join('')
+      : `<span class="mtag blk none">เริ่มได้ทันที</span>`;
+    const st = it.stories.map(s=>`<span class="mtag st">US ${s}</span>`).join('');
+    const acDoneN = it.ac.filter((_,i)=>done[acKey(it.id,i)]).length;
+    const items = it.ac.map((a,i)=>{
+      const c=done[acKey(it.id,i)];
+      return `<div class="item ${c?'checked':''}" onclick="toggle(${it.id},${i})">
+        <div class="cb"><span>✓</span></div><div class="t">${a}</div></div>`;
+    }).join('');
+    return `<div class="card ${d?'done':''}">
+      <div class="row1"><div class="id">${it.id}</div><h3>${it.title}</h3>
+        <span class="badge ${it.type.toLowerCase()}">${it.type}</span></div>
+      <div class="build">${it.build}</div>
+      <div class="meta">${blk}${st}</div>
+      <div class="ac"><div class="achead"><span>Acceptance criteria</span><span>${acDoneN}/${it.ac.length}</span></div>${items}</div>
+    </div>`;
+  }
+  window.toggle=(id,i)=>{
+    const k=acKey(id,i);
+    done[k]?delete done[k]:done[k]=true;
+    localStorage.setItem(KEY,JSON.stringify(done));
+    render();
+  };
+  window.resetAll=()=>{ done={}; localStorage.removeItem(KEY); render(); };
+  function stats(){
+    const totalAc=ISSUES.reduce((s,it)=>s+it.ac.length,0);
+    const doneAc=Object.values(done).filter(Boolean).length;
+    document.getElementById('stTotal').textContent=ISSUES.length;
+    document.getElementById('stAfk').textContent=ISSUES.filter(i=>i.type==='AFK').length;
+    document.getElementById('stHitl').textContent=ISSUES.filter(i=>i.type==='HITL').length;
+    document.getElementById('stDone').textContent=ISSUES.filter(issueDone).length;
+    const pct=totalAc?Math.round(doneAc/totalAc*100):0;
+    document.getElementById('gFill').style.width=pct+'%';
+    document.getElementById('gText').textContent=`${doneAc} / ${totalAc} acceptance criteria (${pct}%)`;
+  }
+  document.querySelectorAll('.tagbtn').forEach(b=>{
+    b.onclick=()=>{
+      const k=b.dataset.k, v=b.dataset.v;
+      if(k==='phase'){
+        document.querySelectorAll('[data-k=phase]').forEach(x=>x.classList.remove('on'));
+        b.classList.add('on'); filter.phase=v;
+      }else{ // type toggle
+        const was=b.classList.contains('on');
+        document.querySelectorAll('[data-k=type]').forEach(x=>x.classList.remove('on'));
+        if(was){filter.type=null;} else {b.classList.add('on'); filter.type=v;}
+      }
+      render();
+    };
+  });
+  render();
+</script>
+</body>
+</html>

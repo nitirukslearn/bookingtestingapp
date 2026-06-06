@@ -1,0 +1,11 @@
+{
+  "name": "bookingapp",
+  "version": "1.0.0",
+  "description": "ร้านเสริมสวย Bloom — ระบบนัดหมาย (Phase 1)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test"
+  }
+}

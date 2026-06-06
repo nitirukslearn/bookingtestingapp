@@ -1,0 +1,10 @@
+# Claude Code local config / memory
+.claude/
+
+# Runtime data (generated)
+data/bookings.json
+
+# OS / editor
+Thumbs.db
+.DS_Store
+node_modules/

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ร้านเสริมสวย Bloom — จองคิว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --rose: #e0789b;
+    --rose-dark: #c75a80;
+    --rose-soft: #fdeef3;
+    --ink: #2b2230;
+    --muted: #8a7f90;
+    --line: #efe6ec;
+    --ok: #2e9e6b;
+    --bg: #faf6f8;
+    --shadow: 0 6px 24px rgba(140, 70, 100, .12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Prompt', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 460px; margin: 0 auto; min-height: 100vh;
+    background: #fff; position: relative; display: flex; flex-direction: column;
+    box-shadow: 0 0 40px rgba(0,0,0,.05);
+  }
+  header {
+    background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+    color: #fff; padding: 18px 20px 16px; position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 20px; }
+  .brand h1 { font-size: 17px; font-weight: 600; line-height: 1.2; }
+  .brand p { font-size: 12px; opacity: .85; font-weight: 300; }
+  .steps { display: flex; gap: 6px; margin-top: 14px; }
+  .steps .seg { flex: 1; height: 4px; border-radius: 99px; background: rgba(255,255,255,.3); transition: .3s; }
+  .steps .seg.on { background: #fff; }
+  .step-label { font-size: 12px; opacity: .9; margin-top: 8px; font-weight: 300; }
+
+  main { flex: 1; overflow-y: auto; padding: 18px 18px 130px; }
+  .screen { display: none; animation: fade .25s ease; }
+  .screen.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+  h2.title { font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 13px; font-weight: 300; margin-bottom: 16px; }
+
+  .card {
+    border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 15px; margin-bottom: 11px;
+    display: flex; align-items: center; gap: 13px; cursor: pointer; transition: .15s; background: #fff;
+  }
+  .card:active { transform: scale(.99); }
+  .card.sel { border-color: var(--rose); background: var(--rose-soft); }
+  .card .ico { width: 46px; height: 46px; border-radius: 13px; background: var(--rose-soft); display: grid; place-items: center; font-size: 23px; flex-shrink: 0; }
+  .card.sel .ico { background: #fff; }
+  .card .body { flex: 1; }
+  .card .body .n { font-weight: 500; font-size: 15px; }
+  .card .body .meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; font-weight: 300; }
+  .card .price { font-weight: 600; font-size: 15px; color: var(--rose-dark); }
+  .card .check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); flex-shrink: 0; display: grid; place-items: center; color: #fff; font-size: 13px; }
+  .card.sel .check { background: var(--rose); border-color: var(--rose); }
+  .card .check span { opacity: 0; }
+  .card.sel .check span { opacity: 1; }
+
+  .dates { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
+  .pill { flex-shrink: 0; width: 58px; padding: 10px 0; border-radius: 14px; border: 1.5px solid var(--line); text-align: center; cursor: pointer; transition: .15s; }
+  .pill.sel { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .pill .d { font-size: 12px; font-weight: 300; }
+  .pill .n { font-size: 19px; font-weight: 600; margin: 2px 0; }
+  .pill .m { font-size: 11px; font-weight: 300; }
+
+  .slot-label { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  .slot { padding: 11px 0; text-align: center; border-radius: 12px; border: 1.5px solid var(--line); font-size: 14px; cursor: pointer; transition: .15s; font-weight: 400; }
+  .slot.sel { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .empty-note { font-size:13px; color:var(--muted); font-weight:300; padding:16px; text-align:center; background:var(--bg); border-radius:12px; grid-column:1/-1; }
+  .legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--muted); font-weight: 300; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .field input, .field textarea {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    font-family: inherit; font-size: 15px; color: var(--ink);
+  }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--rose); }
+
+  .summary { background: var(--rose-soft); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .summary .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; gap:12px; }
+  .summary .row .k { color: var(--muted); font-weight: 300; }
+  .summary .row .v { font-weight: 500; text-align: right; }
+  .summary .div { height: 1px; background: #f3d8e2; margin: 8px 0; }
+  .summary .row.total .k, .summary .row.total .v { font-weight: 600; font-size: 16px; color: var(--rose-dark); }
+  .reject { background:#fff4f0; border:1px solid #f3c9bd; color:#b54a32; border-radius:12px; padding:12px 14px; font-size:13.5px; margin-bottom:14px; }
+
+  .footbar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 460px; background: #fff; border-top: 1px solid var(--line);
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 14px; z-index: 30;
+  }
+  .footbar .tot { flex: 1; }
+  .footbar .tot .l { font-size: 11.5px; color: var(--muted); font-weight: 300; }
+  .footbar .tot .p { font-size: 19px; font-weight: 700; color: var(--ink); }
+  .footbar .tot .p small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .btn { background: var(--rose); color: #fff; border: none; border-radius: 14px; padding: 14px 26px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: .15s; flex-shrink: 0; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { background: #e7dde2; color: #b3a8b0; cursor: not-allowed; }
+  .btn.ghost { background: #fff; color: var(--rose-dark); border: 1.5px solid var(--line); padding: 14px 18px; }
+
+  .done { text-align: center; padding: 30px 10px; }
+  .done .circle { width: 84px; height: 84px; border-radius: 50%; background: var(--ok); display: grid; place-items: center; margin: 0 auto 20px; color: #fff; font-size: 42px; animation: pop .4s cubic-bezier(.2,1.4,.5,1); }
+  @keyframes pop { from { transform: scale(0);} to { transform: scale(1);} }
+  .done h2 { font-size: 22px; margin-bottom: 6px; }
+  .done .sub2 { color: var(--muted); font-size: 14px; font-weight: 300; margin-bottom: 22px; }
+  .code { font-size: 13px; color: var(--muted); font-weight: 300; margin-top: 10px; }
+  .code b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">💇‍♀️</div>
+      <div>
+        <h1>ร้านเสริมสวย Bloom</h1>
+        <p>จองคิวออนไลน์ • เปิด 10:00–20:00</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="seg on" data-seg="1"></div>
+      <div class="seg" data-seg="2"></div>
+      <div class="seg" data-seg="3"></div>
+      <div class="seg" data-seg="4"></div>
+    </div>
+    <div class="step-label" id="stepLabel">ขั้นที่ 1 จาก 4 • เลือกบริการ</div>
+  </header>
+
+  <main>
+    <!-- STEP 1: SERVICES -->
+    <section class="screen active" id="s1">
+      <h2 class="title">เลือกบริการ</h2>
+      <p class="sub">เลือกได้หลายอย่างในนัดเดียว ระบบจะคำนวณเวลารวมให้อัตโนมัติ</p>
+      <div id="serviceList"></div>
+    </section>
+
+    <!-- STEP 2: STYLIST -->
+    <section class="screen" id="s2">
+      <h2 class="title">เลือกช่าง</h2>
+      <p class="sub">ช่างหนึ่งคนรับได้ทีละหนึ่งนัดในเวลาเดียวกัน</p>
+      <div id="stylistList"></div>
+    </section>
+
+    <!-- STEP 3: DATE & TIME -->
+    <section class="screen" id="s3">
+      <h2 class="title">เลือกวันและเวลา</h2>
+      <p class="sub" id="s3sub">เลือกเวลาเริ่ม — ระบบกันเวลาให้ครบตามบริการที่เลือก</p>
+      <div class="dates" id="dateList"></div>
+      <div class="slot-label">ช่วงเวลาที่ว่าง</div>
+      <div class="slots" id="slotList"></div>
+      <div class="legend">
+        <span><i style="background:#fff;border:1.5px solid var(--line)"></i>ว่าง</span>
+        <span><i style="background:var(--rose)"></i>ที่เลือก</span>
+      </div>
+    </section>
+
+    <!-- STEP 4: CUSTOMER + CONFIRM -->
+    <section class="screen" id="s4">
+      <h2 class="title">ยืนยันการนัดหมาย</h2>
+      <p class="sub">ตรวจสอบรายละเอียดและกรอกข้อมูลเพื่อยืนยัน</p>
+      <div id="rejectBox"></div>
+      <div class="summary" id="summary"></div>
+      <div class="field">
+        <label>ชื่อลูกค้า</label>
+        <input id="custName" placeholder="เช่น คุณมายด์" />
+      </div>
+      <div class="field">
+        <label>เบอร์โทรศัพท์</label>
+        <input id="custPhone" inputmode="tel" placeholder="08x-xxx-xxxx" />
+      </div>
+      <div class="field">
+        <label>หมายเหตุ (ถ้ามี)</label>
+        <textarea id="custNote" rows="2" placeholder="เช่น อยากตัดทรงสั้น, แพ้น้ำยาดัด"></textarea>
+      </div>
+    </section>
+
+    <!-- STEP 5: DONE -->
+    <section class="screen" id="s5">
+      <div class="done">
+        <div class="circle">✓</div>
+        <h2>นัดหมายสำเร็จ!</h2>
+        <p class="sub2">บันทึกนัดหมายของคุณเรียบร้อยแล้ว</p>
+        <div class="summary" id="summaryDone" style="text-align:left"></div>
+        <p class="code" id="bookingCode"></p>
+        <button class="btn" id="newBookingBtn" style="margin-top:20px;width:100%">นัดหมายใหม่อีกครั้ง</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="footbar" id="footbar">
+    <button class="btn ghost" id="backBtn" style="display:none">ย้อนกลับ</button>
+    <div class="tot">
+      <div class="l" id="footLabel">ยังไม่ได้เลือกบริการ</div>
+      <div class="p" id="footTotal">฿0 <small id="footDur"></small></div>
+    </div>
+    <button class="btn" id="nextBtn" disabled>ถัดไป</button>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
